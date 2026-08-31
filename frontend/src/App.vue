@@ -55,9 +55,22 @@
         <div class="panel device-panel">
           <div class="panel-header">
             <h3>设备列表</h3>
-            <el-button size="small" @click="loadAll">刷新</el-button>
+            <div class="device-actions">
+              <span>{{ filteredDevices.length }} / {{ devices.length }}</span>
+              <el-input
+                v-model="deviceQuery"
+                clearable
+                placeholder="搜索编号、名称或类型"
+                size="small"
+              />
+              <el-button size="small" @click="loadAll">刷新</el-button>
+            </div>
           </div>
-          <el-table :data="devices" height="310" empty-text="等待设备上报">
+          <el-table
+            :data="filteredDevices"
+            height="310"
+            :empty-text="deviceQuery ? '未找到匹配设备' : '等待设备上报'"
+          >
             <el-table-column prop="id" label="设备编号" width="110" />
             <el-table-column prop="name" label="名称" />
             <el-table-column prop="type" label="类型" width="110" />
@@ -140,7 +153,7 @@
 
 <script setup>
 import * as echarts from 'echarts'
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { api } from './api'
 
 const navItems = [
@@ -157,6 +170,7 @@ const alarms = ref([])
 const rules = ref([])
 const connected = ref(false)
 const selectedDevice = ref('')
+const deviceQuery = ref('')
 const activeSection = ref('overview')
 const overviewRef = ref(null)
 const devicesRef = ref(null)
@@ -166,6 +180,17 @@ const chartRef = ref(null)
 let chart
 let eventSource
 let timer
+
+const filteredDevices = computed(() => {
+  const query = deviceQuery.value.trim().toLocaleLowerCase()
+  if (!query) return devices.value
+
+  return devices.value.filter((device) =>
+    [device.id, device.name, device.type].some((value) =>
+      String(value ?? '').toLocaleLowerCase().includes(query)
+    )
+  )
+})
 
 async function loadAll() {
   const [summaryData, deviceData, telemetryData, alarmData, ruleData] = await Promise.all([
