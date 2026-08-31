@@ -162,6 +162,16 @@ nav {
   font-size: 13px;
 }
 
+.device-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.device-actions .el-input {
+  width: 210px;
+}
+
 .chart {
   height: 310px;
 }
